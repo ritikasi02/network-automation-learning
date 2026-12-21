@@ -1,0 +1,5 @@
+# Module 4 — Controller APIs
+# Install into the project venv:  pip install -r module4_controller_apis/requirements.txt
+
+requests>=2.31.0      # HTTP client (GET/POST, JSON, Sessions)
+python-dotenv>=1.0.0  # optional: load CATALYST_CENTER_* from a gitignored .env

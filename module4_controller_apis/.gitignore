@@ -1,0 +1,13 @@
+# Secrets — never commit
+.env
+*.env
+
+# Pinned certificates (keep outside git too; here as belt-and-braces)
+*.pem
+
+# Regenerated reports
+outputs/*
+!outputs/.gitkeep
+
+# Logs
+*.log
