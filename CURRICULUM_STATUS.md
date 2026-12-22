@@ -169,7 +169,7 @@ Sequential plan; **[T1]** = required, **[T2]** = strongly recommended (in theory
 
 ## Module 4: Controller APIs (4-5 weeks)
 
-**Status:** In Progress (S1–S3 done, Nov 2026 — controller mental model; Catalyst Center token auth against a real controller; live 14-device inventory saved as terminal table + JSON + CSV). Recall deck `anki_session1.txt`. Secrets in gitignored `.env`; `verify=False` is a documented lab-only exception (DMZ'd, VPN-only, fingerprint-verified cert).
+**Status:** In Progress (S1–S4 done, Dec 2026 — controller mental model; Catalyst Center token auth against a real controller; live 14-device inventory saved as terminal table + JSON + CSV; reusable `CatalystClient` class with lazy login + 401 refresh-and-retry-once, proven via break/fix with an injected garbage token). Recall decks `anki_session1.txt` (S1–S3), `anki_session4.txt` (S4). Secrets in gitignored `.env`; `verify=False` is a documented lab-only exception (DMZ'd, VPN-only, fingerprint-verified cert).
 **GitHub Project:** Catalyst Center Automation Toolkit
 
 ### Deliverables
