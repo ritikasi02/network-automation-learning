@@ -382,10 +382,58 @@ auth in one object.
 Do not hammer a sick API. Real controllers (Catalyst Center) will 429 you
 if you poll too hard.
 
-**Pagination:** large inventories do not come in one response. The API
-returns a *page* plus a "next" link or offset. You loop until there is no
-next page. Small CML labs may fit in one page — you still write the loop
-so the pattern is in your muscle memory (AUTOCOR 1.6).
+### 9.1 Pagination (AUTOCOR 1.6 — know the pattern; CML will not show it)
+
+A paginated API does not return the whole list in one response. It returns
+one **page**, plus a way to ask for the next page. Your six CML labs fit in
+one `GET /labs`. A Catalyst Center with 2,000 devices will not. If you call
+the inventory URL once and stop, you silently automate against a fraction of
+the network. That is the bug pagination exists to prevent.
+
+The loop is always the same idea: start at page 1, append those items, and
+keep going until the server says there is no next page.
+
+**Offset and limit (Catalyst Center).** You send how many to skip and how
+many to return:
+
+```text
+GET /dna/intent/api/v1/network-device?offset=1&limit=500
+```
+
+The body is a dict whose `"response"` list holds up to 500 devices. If that
+list is shorter than 500, you are on the last page. If it is exactly 500,
+there may be more: call again with `offset=501`, then `1001`, and so on.
+Stop when a page comes back with fewer items than `limit`.
+
+**Next URL (AWS, many cloud APIs).** The body includes the next address, or
+`null` when you are done:
+
+```text
+{ "devices": [ ... ], "next": "https://api.example.com/devices?page=2" }
+```
+
+Loop while `next` is not `None`. Each call returns a new `next`. AWS's boto3
+**paginator** is this loop already written for you. You will meet it in the
+AWS modules. The idea is the same: do not stop after the first response.
+
+**Link header (Meraki, GitHub).** There is no `next` field in the JSON. The
+next URL is in a response header:
+
+```text
+Link: <https://api.meraki.com/...&startingAfter=ABC>; rel=next
+```
+
+Keep requesting that URL until the header has no `rel=next`.
+
+**What to say in an interview or on AUTOCOR.** "I never treat the first page
+as the full inventory. I follow offset/limit, a next token, or a Link header
+until the server says stop, and I accumulate the pages into one list. I also
+back off on 429 so the loop itself does not get rate-limited." You do not
+need a different mental model per vendor. You need to read that vendor's doc
+for which of the three styles it uses.
+
+CML's lab and node lists are not paginated. Do not invent a paginator for
+them. The pattern above is the whole requirement.
 
 ---
 
@@ -439,7 +487,7 @@ useful in pre-sales and interviews.
 - Always set `timeout=` on `requests` calls.
 - Tokens live on the client object, not in git. Refresh on 401.
 - A reusable client class is the deliverable that Module 4 will reuse.
-- Pagination, 429, retries = AUTOCOR 1.6 — we will write them even on a small lab.
+- Pagination: never treat page 1 as the full inventory. Follow offset/limit, a next URL, or a Link header until the server stops (§9.1). CML lab lists are not paginated.
 
 > **Interview Q:** *"REST vs SSH for network automation — when would you still
 > use SSH?"*
